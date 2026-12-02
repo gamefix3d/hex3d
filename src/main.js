@@ -1,4 +1,5 @@
 import './style.css';
+import { showEndgame, hideEndgame } from './endgame.js';
 import { BLUE, RED, HexGame, chooseHexMove } from './hex-engine.js';
 import { HexRenderer } from './renderer.js';
 import { BOARD_THEMES, loadThemePrefs, saveThemePrefs } from './themes.js';
@@ -7,6 +8,7 @@ let prefs = loadThemePrefs();
 const game = new HexGame(9);
 let mode = 'ai';
 let aiBusy = false;
+let endgameShown = false;
 
 const statusPill = document.getElementById('status-pill');
 const movesPill = document.getElementById('moves-pill');
@@ -42,7 +44,21 @@ function render() {
   btnSwap.classList.toggle('hidden', !game.canSwap() || mode === 'ai');
   if (game.winner) {
     statusPill.textContent = game.winner === RED ? '🏆 Red connects Top↔Bottom!' : '🏆 Blue connects Left↔Right!';
+    if (!endgameShown) {
+      endgameShown = true;
+      const winName = game.winner === RED ? 'Red' : 'Blue';
+      const humanWon = mode === 'pvp' || game.winner === RED;
+      showEndgame({
+        container: document.getElementById('board').parentElement,
+        outcome: humanWon ? 'win' : 'loss',
+        title: humanWon ? `${winName} Wins!` : 'Defeat',
+        subtitle: game.winner === RED ? 'Connected Top ↔ Bottom!' : 'Connected Left ↔ Right!',
+        stats: [{ label: 'Moves', value: String(game.moveCount) }],
+        onPlayAgain: () => document.getElementById('btn-reset').click(),
+      });
+    }
   } else {
+    endgameShown = false;
     statusPill.textContent = game.turn === RED ? 'Red (Top↔Bot) to play' : 'Blue (Left↔Right) to play';
   }
 }
@@ -55,6 +71,8 @@ document.getElementById('btn-undo').addEventListener('click', () => {
   render();
 });
 document.getElementById('btn-reset').addEventListener('click', () => {
+  hideEndgame(document.getElementById('board').parentElement);
+  endgameShown = false;
   aiBusy = false;
   game.reset(Number(sizeSelect.value));
   renderer.setSize(game.size);
