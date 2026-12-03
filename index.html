@@ -71,9 +71,11 @@
               <select id="mode-select" class="theme-select w-full">
                 <option value="ai" selected>vs AI</option>
                 <option value="local">Local 2P</option>
+                <option value="online">Online</option>
               </select>
             </div>
           </section>
+          <div id="p2p-panel" class="contents"></div>
           <section class="card compact space-y-2">
             <h2 class="card-title">Appearance</h2>
             <label class="text-[11px] text-zinc-400 space-y-1 block"><span>Board Theme</span><select id="theme-board" class="theme-select w-full"></select></label>
@@ -88,6 +90,7 @@
         </div>
       </aside>
     </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -128,6 +128,12 @@ export class HexRenderer {
     }
   }
 
+  // Online guests play Blue, so their camera looks from the opposite side of the board.
+  setPerspective(flipped) {
+    this.camera.position.set(0, 12.5, flipped ? -9.5 : 9.5);
+    this.controls.update();
+  }
+
   setSize(size) { this.size = size; this._buildBoard(); }
   setTheme(boardId) { this.theme = getBoardTheme(boardId); this._buildBoard(); }
   resize() {

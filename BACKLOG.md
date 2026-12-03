@@ -1,3 +1,15 @@
 # Hex 3D — Backlog
 - **[High]** Alpha-beta / MCTS lookahead for 11×11 championship play.
 - **[Medium]** Hover ghost stone preview and move coordinates.
+- **[Medium]** TURN relay fallback for strict NATs / corporate networks (today only STUN is used).
+- **[Medium]** Reconnect / resume a dropped game (re-send a state snapshot after reconnecting).
+- **[Low]** In-game chat and quick emotes.
+- **[Low]** Rematch with side swap (alternate who moves first).
+- **[Low]** Spectators for a hosted room.
+- **[Low]** Online: let the host choose whether the pie rule is on; guest-proposed board size.
+- **[Medium]** TURN relay fallback for strict NATs / corporate networks (today only STUN is used).
+- **[Medium]** Reconnect / resume a dropped game (re-send a state snapshot after reconnecting).
+- **[Low]** In-game chat and quick emotes.
+- **[Low]** Rematch with side swap (alternate who moves first).
+- **[Low]** Spectators for a hosted room.
+- **[Low]** Online: let the host choose whether the pie rule is on; guest-proposed board size.
