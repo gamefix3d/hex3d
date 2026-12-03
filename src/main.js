@@ -1,4 +1,5 @@
 import './style.css';
+import './focus.js';
 import Peer from 'peerjs';
 import { showEndgame, hideEndgame } from './endgame.js';
 import { BLUE, RED, HexGame, chooseHexMove } from './hex-engine.js';
@@ -8,6 +9,7 @@ import {
   buildSetup, canApplyRemoteMove, canApplyRemoteSwap, parseRemoteMove, parseSetup, sideForRole, sideName, snapshotGame,
 } from './online.js';
 import { HexRenderer } from './renderer.js';
+import { sfx } from './sfx.js';
 import { BOARD_THEMES, loadThemePrefs, saveThemePrefs } from './themes.js';
 
 let prefs = loadThemePrefs();
@@ -57,7 +59,12 @@ window.addEventListener('resize', () => renderer.resize());
 
 // `remote` actions arrive from the opponent and are never echoed back.
 function doPlay(r, c, { remote = false } = {}) {
-  if (!game.play(r, c)) return false;
+  const color = game.turn;
+  if (!game.play(r, c)) {
+    if (!remote) sfx.play('error', { vol: 0.6 });
+    return false;
+  }
+  sfx.play('stone', { rate: color === RED ? 0.95 : 1.05 });
   render();
   if (mode === 'online' && !remote) p2p.send('move', { r, c });
   return true;
@@ -65,6 +72,8 @@ function doPlay(r, c, { remote = false } = {}) {
 
 function doSwap({ remote = false } = {}) {
   if (!game.swap()) return false;
+  sfx.play('whoosh');
+  sfx.play('stone', { delay: 0.15, rate: 1.05 });
   render();
   if (mode === 'online' && !remote) p2p.send('swap', null);
   return true;
@@ -76,7 +85,10 @@ function triggerAI() {
   setTimeout(() => {
     if (token !== aiToken) return;
     const mv = chooseHexMove(game, BLUE);
-    if (mv) game.play(mv.r, mv.c);
+    if (mv && game.play(mv.r, mv.c)) {
+      sfx.play('stone', { rate: 1.05 });
+      if (!game.winner) sfx.play('turn', { vol: 0.5, delay: 0.2 });
+    }
     aiBusy = false;
     render();
   }, 240);
@@ -120,6 +132,7 @@ document.getElementById('btn-undo').addEventListener('click', () => {
   if (aiBusy) return;
   game.undo();
   if (mode === 'ai' && game.turn === BLUE) game.undo();
+  sfx.play('slide');
   render();
 });
 
@@ -130,6 +143,7 @@ function startGame({ size = game.size, toast } = {}) {
   aiBusy = false;
   aiToken += 1;
   game.reset(size);
+  sfx.play('shuffle', { vol: 0.7 });
   sizeSelect.value = String(game.size);
   renderer.setSize(game.size);
   render();
